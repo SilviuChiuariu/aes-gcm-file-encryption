@@ -1,0 +1,203 @@
+﻿<!DOCTYPE html>
+<html lang='ro'>
+<head>
+    <meta charset='UTF-8'>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: #f6f6f6;
+            color: #1d1d1f;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .title-bar {
+            height: 40px;
+            background-color: #e5e5e5;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            cursor: grab;
+            border-bottom: 1px solid #d1d1d1;
+        }
+
+            .title-bar:active {
+                cursor: grabbing;
+            }
+
+        .mac-buttons {
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .mac-btn {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+            .mac-btn.close {
+                background-color: #ff5f56;
+            }
+
+                .mac-btn.close:hover {
+                    background-color: #ff3b30;
+                }
+
+            .mac-btn.min {
+                background-color: #ffbd2e;
+            }
+
+                .mac-btn.min:hover {
+                    background-color: #e5a725;
+                }
+
+            .mac-btn.max {
+                background-color: #27c93f;
+            }
+
+                .mac-btn.max:hover {
+                    background-color: #21b036;
+                }
+
+        .title-text {
+            flex-grow: 1;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4b4b4b;
+            margin-left: -45px;
+            pointer-events: none;
+        }
+
+        .content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 350px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type='text'], input[type='password'] {
+            flex-grow: 1;
+            padding: 10px 12px;
+            border: 1px solid #c2c2c2;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: #ffffff;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: #007aff;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 1px solid #c2c2c2;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            background-color: #ffffff;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+            button:hover {
+                background-color: #f5f5f5;
+                transform: translateY(-1px);
+                box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            }
+
+        .btn-primary {
+            background-color: #007aff;
+            color: #ffffff;
+            border: none;
+        }
+
+            .btn-primary:hover {
+                background-color: #0063cc;
+            }
+
+        #status-label {
+            font-size: 14px;
+            color: #555555;
+            margin-top: 25px;
+            margin-bottom: 0;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title-bar" id="drag-zone">
+        <div class="mac-buttons">
+            <div class="mac-btn close" id="btn-close" title="Închide"></div>
+            <div class="mac-btn min" id="btn-min" title="Minimizează"></div>
+            <div class="mac-btn max" id="btn-max" title="Maximizează"></div>
+        </div>
+        <div class="title-text">Securitate Fișiere</div>
+    </div>
+
+    <div class="content">
+        <div class='control-group'>
+            <input type='password' id='password-input' placeholder='Introdu parola...'>
+        </div>
+
+        <div class='control-group'>
+            <input type='text' id='file-path-input' readonly placeholder='Calea fișierului...'>
+            <button id='browse-btn'>Alege...</button>
+        </div>
+
+        <div class='control-group' style='justify-content: center; margin-top: 20px;'>
+            <button id='encrypt-btn' class='btn-primary'>Criptează</button>
+            <button id='decrypt-btn'>Decriptează</button>
+        </div>
+
+        <p id='status-label'>Aștept comenzi...</p>
+    </div>
+
+    <script>
+        document.getElementById('btn-close').onclick = () => window.chrome.webview.postMessage(JSON.stringify({ command: 'closeApp' }));
+        document.getElementById('btn-min').onclick = () => window.chrome.webview.postMessage(JSON.stringify({ command: 'minApp' }));
+        document.getElementById('btn-max').onclick = () => window.chrome.webview.postMessage(JSON.stringify({ command: 'maxApp' }));
+
+        document.getElementById('drag-zone').onmousedown = (e) => {
+            if (e.target.id !== 'btn-close' && e.target.id !== 'btn-min' && e.target.id !== 'btn-max') {
+                window.chrome.webview.postMessage(JSON.stringify({ command: 'dragApp' }));
+            }
+        };
+
+        function trimiteComanda(comanda) {
+            var pwd = document.getElementById('password-input').value;
+            var path = document.getElementById('file-path-input').value;
+            window.chrome.webview.postMessage(JSON.stringify({ command: comanda, password: pwd, path: path }));
+        }
+
+        document.getElementById('browse-btn').onclick = () => trimiteComanda('browse');
+        document.getElementById('encrypt-btn').onclick = () => trimiteComanda('encrypt');
+        document.getElementById('decrypt-btn').onclick = () => trimiteComanda('decrypt');
+    </script>
+</body>
+</html>
